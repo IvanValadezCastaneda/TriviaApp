@@ -5,8 +5,8 @@
 2. En Safari, entra a github.com/IvanValadezCastaneda/TriviaApp con tu sesión de GitHub iniciada.
 3. Toca el botón verde **Code** y luego **Download ZIP**.
 4. Abre la app **Archivos**, ve a Descargas y toca el zip para descomprimirlo.
-5. Dentro de la carpeta descomprimida, toca **Trivia.swiftpm**. Se abre en Swift Playgrounds.
-6. En Playgrounds, toca ▶︎ para correr la app.
+5. Mueve **Trivia.swiftpm** a la carpeta de Playgrounds (iCloud Drive > Playgrounds, o En mi iPad > Playgrounds). No lo abras desde Descargas: Playgrounds falla con "Prewarm failed… CurrentUser.txt".
+6. Abre Playgrounds, toca Trivia y luego ▶︎. Si falla, toca "Delete App Data & Restart".
 
 Si ya tenías una copia vieja en Playgrounds, bórrala primero para que no se confunda con la nueva.
 
