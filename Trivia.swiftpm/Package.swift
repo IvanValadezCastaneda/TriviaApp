@@ -1,7 +1,7 @@
 // swift-tools-version: 5.9
 
-// Proyecto tipo "App" de Swift Playgrounds: se abre con doble clic en Xcode (Mac)
-// o en la app Swift Playgrounds (iPad).
+// Proyecto de app de Swift Playgrounds. Se abre en Swift Playgrounds (iPad o Mac) o en Xcode.
+// Mantener este formato tal cual: Swift Playgrounds solo entiende manifiestos con esta forma.
 
 import PackageDescription
 import AppleProductTypes
@@ -21,18 +21,21 @@ let package = Package(
             appIcon: .placeholder(icon: .gamepad),
             accentColor: .presetColor(.orange),
             supportedDeviceFamilies: [
-                .pad
+                .pad,
+                .phone
             ],
             supportedInterfaceOrientations: [
                 .landscapeRight,
-                .landscapeLeft
+                .landscapeLeft,
+                .portrait,
+                .portraitUpsideDown(.when(deviceFamilies: [.pad]))
             ]
         )
     ],
     targets: [
         .executableTarget(
             name: "AppModule",
-            path: "Sources"
+            path: "."
         )
     ]
 )

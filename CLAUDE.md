@@ -9,15 +9,17 @@ Contexto para cualquier sesión de Claude que trabaje en este repositorio (por e
 - La app se usa solo en casa: un iPad y un Apple TV por AirPlay. No hay servidor y todo funciona sin internet.
 
 ## Estado actual (importante)
-- **El prototipo 0.1 nunca se ha compilado.** Se escribió sin Xcode. La primera tarea es compilarlo, corregir errores y probarlo en el iPad con el Apple TV.
+- **El prototipo 0.1 nunca se ha compilado con éxito.** Se escribió sin Xcode. En el primer intento en Swift Playgrounds para iPad marcó un error de "faltan servicios", que todavía no se ha diagnosticado. Para corregirlo, se cambió `Package.swift` al formato de Playgrounds y se movieron los archivos a la raíz del paquete. La primera tarea es que compile y corra en Playgrounds, y luego probarlo con el Apple TV.
 - Lo que más hay que verificar: que al hacer AirPlay la tele muestre la **vista del público** y no el iPad duplicado (ver "Arquitectura"). Si no funciona, revisa `AppDelegate.application(_:configurationForConnecting:options:)`. Quizá haga falta declarar el rol `UIWindowSceneSessionRoleExternalDisplayNonInteractive` en el manifiesto de escenas del Info.plist. En un `.swiftpm` eso se hace con `additionalInfoPlistContentFilePath` o convirtiendo el proyecto a `.xcodeproj`.
 - Las preguntas vienen de un juego de ejemplo escrito en código (`SampleData.swift`). Todavía no se importan desde Excel.
 - Los tipos de pregunta con imagen todavía **no están implementados**.
 
 ## Compilar y correr
-- El proyecto es un paquete de app de Swift Playgrounds: `Trivia.swiftpm` (ábrelo con doble clic en Xcode). Requiere iOS 17 o más, solo iPad y orientación horizontal.
-- Se firma con el Apple ID personal de Ivan ("Personal Team"). Ivan usa la Mac de su trabajo, así que es posible que algunas cosas estén restringidas. Con la cuenta gratis, la app deja de abrir cada 7 días y hay que volver a instalarla.
-- Pasos de instalación para Ivan: `Trivia.swiftpm/LEEME.md`. Si cambian, actualízalos.
+- **Ivan corre la app solo en el iPad con Swift Playgrounds.** Dejó de usar la Mac del trabajo porque las restricciones de USB/MDM no le permitieron activar el Modo de desarrollador. Todo cambio tiene que funcionar en Swift Playgrounds para iPad.
+- El proyecto es un paquete de app de Swift Playgrounds: `Trivia.swiftpm`, con los archivos `.swift` en la raíz del paquete (`path: "."`). Requiere iOS 17 o más.
+- No metas archivos que no sean `.swift` dentro de `Trivia.swiftpm`, no uses capacidades ni entitlements, y no uses dependencias de SPM sin confirmarlo. Si cambias `Package.swift`, conserva la forma que genera Playgrounds.
+- Falta confirmar si la escena de pantalla externa (la vista del público por AirPlay) funciona dentro de Playgrounds. Si no funciona, el plan B es publicar desde Playgrounds a TestFlight, lo que requiere la cuenta de desarrollador de 99 USD.
+- Pasos para Ivan (bajar el zip de GitHub en el iPad y abrirlo en Playgrounds): `LEEME.md` en la raíz del repo. Si cambian, actualízalos.
 - Para probar sin tele: la barra lateral del iPad muestra una miniatura de la vista del público.
 
 ## Arquitectura
