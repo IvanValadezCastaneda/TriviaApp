@@ -118,7 +118,7 @@ struct AudienceQuestion: View {
                 }
             }
             .padding(60 * s)
-            .animation(.spring(duration: 0.4), value: store.answerShown)
+            .animation(.spring(response: 0.4, dampingFraction: 0.8), value: store.answerShown)
         }
     }
 }

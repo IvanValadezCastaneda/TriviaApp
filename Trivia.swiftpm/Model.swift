@@ -97,7 +97,7 @@ final class GameStore: ObservableObject {
         ticker = Timer.publish(every: 0.2, on: .main, in: .common)
             .autoconnect()
             .sink { [weak self] _ in
-                MainActor.assumeIsolated { self?.tick() }
+                Task { @MainActor in self?.tick() }
             }
     }
 

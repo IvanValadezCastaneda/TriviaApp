@@ -14,3 +14,10 @@ Si ya tenías una copia vieja en Playgrounds, bórrala primero para que no se co
 1. Con la app corriendo, abre el Centro de control, toca Duplicar pantalla y escoge tu Apple TV.
 2. Si la tele muestra la vista del público (el tablero sin tus controles) y en el iPad dice "Tele conectada", funciona.
 3. Si la tele muestra el iPad duplicado, es una limitación de Playgrounds. En ese caso la opción es publicarla con TestFlight desde Playgrounds, lo que requiere la cuenta de desarrollador de Apple de 99 USD al año.
+
+## Si sale "Prewarm failed… CurrentUser.txt"
+1. En Playgrounds toca **+** y luego **App** para crear una app nueva. Córrela tal como viene con ▶︎.
+   - Si la app nueva también falla, el problema es de Playgrounds y no del código. Borra Swift Playgrounds, vuelve a instalarlo y repite este paso.
+2. Si la app nueva sí corre: en Safari abre `docs/TriviaTodoEnUno.swift` del repo, toca **Raw**, selecciona todo y copia.
+3. En la app nueva abre **MyApp.swift**, borra todo su contenido y pega el código.
+4. Toca ▶︎.
