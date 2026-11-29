@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Trivia · Tele</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="tele" id="screen"></div>
+<div class="status" id="status"></div>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="audience.js"></script>
+<script src="sync.js"></script>
+<script>
+// Vista del público: ábrela en el iPhone y haz AirPlay al Apple TV (o en el navegador de la tele).
+(function () {
+  const A = window.TriviaAudience;
+  const screen = document.getElementById('screen');
+  const params = new URLSearchParams(location.search);
+  let code = (params.get('c') || localStorage.getItem('trivia.tele.code') || '').toUpperCase();
+
+  function ask() {
+    screen.innerHTML = `<div class="join"><h2>Vista de la tele</h2>
+      <div>Escribe el código que aparece en el iPad</div>
+      <input id="code" type="text" maxlength="5" autocapitalize="characters" autocomplete="off">
+      <button class="primary" id="go">Conectar</button></div>`;
+    document.getElementById('go').onclick = () => {
+      code = document.getElementById('code').value.trim().toUpperCase();
+      if (code.length === 5) { localStorage.setItem('trivia.tele.code', code); start(); }
+    };
+  }
+  function start() {
+    A.render(screen, null);
+    window.TriviaSync.audience({
+      code,
+      onView: (v) => A.render(screen, v),
+      onStatus: (m) => { document.getElementById('status').textContent = m + ' · código ' + code; },
+    });
+    setInterval(() => A.tickTimers(screen), 100);
+    // Evita que el iPhone se apague mientras se juega (si el navegador lo permite)
+    if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(() => {});
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && navigator.wakeLock) navigator.wakeLock.request('screen').catch(() => {});
+    });
+  }
+  code.length === 5 ? start() : ask();
+})();
+</script>
+</body>
+</html>
