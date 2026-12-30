@@ -19,6 +19,16 @@
   // Paleta escogida: la usa el iPad y viaja a la tele con la vista del público.
   let theme = A.themeId(localStorage.getItem(LS_THEME));
   document.documentElement.dataset.theme = theme;
+  function useTheme(id) {
+    theme = A.themeId(id);
+    localStorage.setItem(LS_THEME, theme);
+    document.documentElement.dataset.theme = theme;
+  }
+  // Cada juego nuevo usa la siguiente paleta. Se llama antes de cambiar el juego para que la tele reciba todo junto.
+  function nextTheme() {
+    const i = A.THEMES.findIndex((t) => t.id === theme);
+    useTheme(A.THEMES[(i + 1) % A.THEMES.length].id);
+  }
   const view = () => ({ ...store.audienceView(), theme });
 
   let saveTimer = null;
@@ -245,7 +255,7 @@
   function renderThemes(el) {
     el.innerHTML = `<div class="panel"><div>
       <h2 style="margin-top:0">Colores</h2>
-      <p class="muted">Cambian en el iPad y en la tele al momento.</p>
+      <p class="muted">Cada juego nuevo pasa a la siguiente paleta. Si escoges otra aquí, cambia al momento en el iPad y en la tele.</p>
       <div class="themes">${A.THEMES.map((t) => `<button data-act="setTheme" data-theme-id="${t.id}" class="${t.id === theme ? 'on' : ''}">
         <span data-theme="${t.id}"><i></i><i></i><i></i><i></i><i></i></span>${esc(t.name)}</button>`).join('')}</div>
       <div class="row"><span class="grow"></span><button class="primary" data-act="closePanel">Listo</button></div>
@@ -262,21 +272,21 @@
       case 'openRapid': store.openRapid(+d.cat); break;
       case 'adjustScore': store.adjustScore(d.id, +d.n); break;
       case 'removePlayer': if (confirm('¿Quitar a este jugador?')) store.removePlayer(d.id); break;
-      case 'confirmReset': if (confirm('¿Reiniciar el juego? Se borran los puntajes y el tablero.')) store.resetGame(); break;
+      case 'confirmReset': if (confirm('¿Reiniciar el juego? Se borran los puntajes y el tablero.')) { nextTheme(); store.resetGame(); } break;
       case 'enqueue': case 'awardClue': store[d.act](d.id); break;
       case 'rapidSay': store.rapidSay(d.a); break;
       case 'openBank': panel = 'bank'; renderPanel(); break;
       case 'openThemes': panel = 'themes'; renderPanel(); break;
       case 'setTheme':
-        theme = A.themeId(d.themeId); localStorage.setItem(LS_THEME, theme);
-        document.documentElement.dataset.theme = theme;
+        useTheme(d.themeId);
         sync.send(view()); render(); break;
       case 'openFonts': panel = 'fonts'; fontMsg = ''; renderPanel(); break;
       case 'removeFont': changeFont(() => F.remove(d.slot)); break;
       case 'closePanel': panel = null; renderPanel(); break;
-      case 'useSample': store.setGame(window.TRIVIA_SAMPLE); panel = null; renderPanel(); break;
+      case 'useSample': nextTheme(); store.setGame(window.TRIVIA_SAMPLE); panel = null; renderPanel(); break;
       case 'buildGame': {
         const title = ($('#gtitle').value || 'Noche de Trivia').trim();
+        nextTheme();
         store.setGame(buildGame(bank, [...picked], store.state.history, title));
         panel = null; renderPanel(); break;
       }

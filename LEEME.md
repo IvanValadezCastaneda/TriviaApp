@@ -8,7 +8,7 @@ La app corre en Safari, así que no necesita Mac, Xcode ni Swift Playgrounds.
 - El iPad y el iPhone deben tener internet, aunque solo es para que se encuentren. Los datos del juego van directo entre los dos aparatos.
 
 ## Colores
-En el iPad toca **Colores** y escoge una de las tres paletas. Cambia en el iPad y en la tele al momento.
+Hay tres paletas y se van turnando: cada juego nuevo, o al tocar **Reiniciar**, sale con la siguiente. Si quieres otra, toca **Colores** en el iPad y cambia al momento, también en la tele.
 
 ## Fuentes de la tele
 Las fuentes no vienen en la app: se cargan una vez desde el iPad y se quedan guardadas ahí.
