@@ -2,7 +2,11 @@
 :root {
   --bg1: #0f1221; --bg2: #24193d; --card: #2b2949; --amber: #ffba4d; --teal: #52dbc7;
   --coral: #fa6e6e; --green: #5cd178; --text: #fff; --muted: rgba(255,255,255,.6);
-  font-family: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, sans-serif;
+  /* Las fuentes Trivia* las carga fonts.js; si no hay, se usa la del sistema. A cada una le ayuda la otra con lo que no trae. */
+  --font-system: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, sans-serif;
+  --font-titles: "TriviaTitulos", "TriviaTexto", var(--font-system);
+  --font-text: "TriviaTexto", "TriviaTitulos", var(--font-system);
+  font-family: var(--font-system);
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; color: var(--text); background: linear-gradient(135deg, var(--bg1), var(--bg2)); overscroll-behavior: none; }
@@ -61,7 +65,16 @@ input[type=text] { font: inherit; color: inherit; background: transparent; borde
 .catpick { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 10px 0; }
 .catpick label { background: var(--card); border-radius: 10px; padding: 8px 10px; display: flex; gap: 8px; align-items: center; }
 
+.sample { background: var(--card); border-radius: 10px; padding: 12px 14px; font-size: 24px; }
+.sample.titulos { font-family: var(--font-titles); }
+.sample.texto { font-family: var(--font-text); }
+.filebtn { background: rgba(255,255,255,.12); border-radius: 12px; padding: 10px 14px; font-weight: 700; cursor: pointer; }
+.filebtn input { display: none; }
+
 /* ---------- Público (escala con el tamaño del contenedor) ---------- */
+.aud { font-family: var(--font-text); }
+.aud .title, .aud .cat, .aud .tile, .aud .head, .aud .reveal .ans, .hboard .cat, .hboard button { font-family: var(--font-titles); }
+.hboard .badge { font-family: var(--font-system); }
 .aud { container-type: size; width: 100%; height: 100%; background: linear-gradient(135deg, var(--bg1), var(--bg2)); overflow: hidden; position: relative; }
 .aud .pad { position: absolute; inset: 0; padding: 3.5cqh 3cqw; display: flex; flex-direction: column; gap: 2.5cqh; }
 .aud .title { text-align: center; font-size: 5.5cqh; font-weight: 900; color: var(--amber); }

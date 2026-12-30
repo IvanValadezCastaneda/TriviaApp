@@ -27,7 +27,9 @@ Contexto para cualquier sesión de Claude que trabaje en este repositorio (por e
   - `host.js`: la vista del presentador y el panel del banco.
   - `bank.js`: lee el Excel.
   - `sync.js`: la conexión.
+  - `fonts.js`: las fuentes de la tele (ver abajo).
   - `sample.js`: el juego de ejemplo.
+- **Fuentes:** la combinación elegida es **Nomza** (títulos, categorías, números y respuesta revelada) con **Matuwa** (preguntas y nombres). Sus licencias no permiten publicar los archivos, así que **nunca los subas al repositorio** (`.gitignore` los excluye). Se escogen en el iPad con "Fuentes de la tele", se guardan en IndexedDB y viajan a la tele por PeerJS. `fonts.js` detecta los caracteres que faltan o que la demo sustituye por un aviso (en Matuwa, los números, ? y !), y esos se dibujan con la otra fuente.
 - **Persistencia:** el estado del juego, el banco y el historial de preguntas usadas se guardan en `localStorage` del iPad.
 - **Pruebas:** `node tests/store.test.js`. Córrelas después de cambiar reglas. El workflow también las corre antes de publicar.
 - **Para probar la interfaz:** `python3 -m http.server` dentro de `web/` y abre `index.html`.
@@ -48,7 +50,7 @@ Contexto para cualquier sesión de Claude que trabaje en este repositorio (por e
 - En el iPad hay botones de Mostrar/Ocultar respuesta, Reiniciar tiempo y Volver a tabla.
 
 **Ronda rápida (eliminación)**
-- La pregunta siempre es del tipo "Menciona 1 (personaje, lugar, arma, cosa…) de X". Por ejemplo: "Menciona 1 habilidad de Kirby".
+- La pregunta siempre es del tipo "Menciona un (personaje, lugar, arma, cosa…) de X". Por ejemplo: "Menciona una habilidad de Kirby". La cantidad va con palabra, no con el número 1.
 - Los jugadores van por turnos y cada uno dice una respuesta de la lista válida. **No se vale repetir.** Repetir, **pasar** o quedarse sin tiempo elimina al jugador.
 - Puntos: el 1er eliminado gana 0, el 2do gana 1, y así sucesivamente. **El ganador se lleva tantos puntos como jugadores haya** (con 6 jugadores: 0, 1, 2, 3, 4 y 6; con 3 jugadores: 0, 1 y 3). La variante "siempre de 0 a 5" queda como posible ajuste opcional.
 - En el iPad se ve la lista completa y se toca la respuesta que dijo el jugador. En la tele se ven solo las respuestas ya dichas, de quién es el turno, el reloj y los jugadores que siguen en juego.
@@ -65,7 +67,7 @@ Contexto para cualquier sesión de Claude que trabaje en este repositorio (por e
 La plantilla está en `docs/Banco_de_preguntas.xlsx`. La idea es ir creando una base grande de preguntas y categorías.
 
 - **Hoja "Preguntas"**, una fila por pregunta. Columnas: ID, Categoría, Nivel (1-5), Pregunta, Tipo (`Abierta` | `Opción múltiple` | `Pistas` | `Imagen: qué falta` | `Imágenes pista`), Opción A-D, Respuesta, Notas del presentador (solo en el iPad), Especial (Sí/No), Etiquetas, Última vez usada, Pistas (separadas por `;`), Imagen 1-4 (solo el nombre del archivo).
-- **Hoja "Rondas rápidas"**: ID, Categoría, Pregunta ("Menciona 1…"), Respuestas válidas (separadas por `;`), Notas, Última vez usada.
+- **Hoja "Rondas rápidas"**: ID, Categoría, Pregunta ("Menciona un…"), Respuestas válidas (separadas por `;`), Notas, Última vez usada.
 - **Imágenes (pendiente):** el plan original era una carpeta en iCloud Drive. En la versión web probablemente se elijan desde Fotos o Archivos y se guarden en el iPad. Falta confirmarlo.
 - **Armar un juego:** se escogen 5 categorías y la app toma una pregunta por nivel de cada una, prefiriendo las que no se han usado ("Última vez usada"). También se pueden fijar preguntas a mano. Cada categoría trae su Ronda rápida.
 - La app web lee el `.xlsx` directo con SheetJS (`web/bank.js`): busca las columnas por el inicio de su nombre, sin importar acentos ni mayúsculas.

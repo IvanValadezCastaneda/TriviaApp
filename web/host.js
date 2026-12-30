@@ -3,6 +3,7 @@
   'use strict';
   const { createStore, buildGame } = window.TriviaStore;
   const A = window.TriviaAudience;
+  const F = window.TriviaFonts;
   const esc = A.esc;
   const $ = (sel) => document.querySelector(sel);
   const LS_STATE = 'trivia.state.v1', LS_BANK = 'trivia.bank.v1', LS_CODE = 'trivia.code.v1';
@@ -32,6 +33,7 @@
   const sync = window.TriviaSync.host({
     code,
     getView: () => store.audienceView(),
+    getFonts: () => F.message(),
     onStatus: (msg, ok) => { connText = msg; connOk = ok; renderConn(); },
   });
   setInterval(() => sync.send(store.audienceView()), 3000);   // mantiene el reloj sincronizado
@@ -40,7 +42,7 @@
   function teleUrl() { return location.href.replace(/[^/]*([?#].*)?$/, '') + 'tele.html?c=' + code; }
 
   // ---------- Dibujo ----------
-  let panel = null; // 'bank' cuando está abierto el panel del banco
+  let panel = null; // 'bank' o 'fonts' cuando está abierto un panel
 
   function render() {
     renderMain();
@@ -81,7 +83,8 @@
     $('#sidebtns').innerHTML = onBoard ? `
         <button data-act="addPlayer" ${s.players.length >= store.MAX_PLAYERS ? 'disabled' : ''}>Agregar jugador</button>
         <div class="row"><button data-act="confirmReset" class="grow">Reiniciar</button><button data-act="endGame" class="primary grow">Terminar juego</button></div>
-        <button data-act="openBank">Banco de preguntas / armar juego</button>`
+        <button data-act="openBank">Banco de preguntas / armar juego</button>
+        <button data-act="openFonts">Fuentes de la tele</button>`
       : s.screen.type === 'final' ? `<button data-act="showBoard" class="primary">Volver a tabla</button>` : '';
   }
 
@@ -171,6 +174,7 @@
   let bankMsg = '';
   function renderPanel() {
     const el = $('#panel');
+    if (panel === 'fonts') { renderFonts(el); return; }
     if (panel !== 'bank') { el.innerHTML = ''; return; }
     const cats = bank ? window.TriviaBank.summary(bank) : [];
     el.innerHTML = `<div class="panel"><div>
@@ -203,6 +207,34 @@
     };
   }
 
+  // ---------- Panel de fuentes ----------
+  let fontMsg = '';
+  function renderFonts(el) {
+    const row = (slot) => {
+      const f = F.loaded[slot];
+      const lacks = f ? [...f.missing, ...f.skip] : [];
+      return `<h3>${F.SLOTS[slot].label}</h3>
+        <div class="sample ${slot}">Noche de Trivia ¿Qué país? ¡Sí! 1234567890</div>
+        <p class="small muted">${f ? `Fuente: ${esc(f.name)}.` : 'Usa la fuente del sistema.'}
+          ${lacks.length ? `No trae: ${esc(lacks.join(' '))}. Eso se dibuja con otra fuente.` : ''}</p>
+        <div class="row"><label class="filebtn">Escoger archivo <input type="file" data-font="${slot}"></label>
+          ${f ? `<button data-act="removeFont" data-slot="${slot}">Quitar</button>` : ''}</div>`;
+    };
+    el.innerHTML = `<div class="panel"><div>
+      <h2 style="margin-top:0">Fuentes de la tele</h2>
+      <p class="muted">Escoge archivos .otf o .ttf. Se guardan en este iPad y llegan solas a la tele cuando se conecta.</p>
+      ${fontMsg ? `<p style="color:var(--coral)">${esc(fontMsg)}</p>` : ''}
+      ${Object.keys(F.SLOTS).map(row).join('')}
+      <div class="row"><span class="grow"></span><button class="primary" data-act="closePanel">Listo</button></div>
+    </div></div>`;
+  }
+  async function changeFont(work) {
+    fontMsg = '';
+    try { await work(); } catch (e) { fontMsg = 'No pude usar el archivo: ' + e.message; }
+    sync.send(F.message());
+    renderPanel();
+  }
+
   // ---------- Acciones ----------
   document.addEventListener('click', (e) => {
     const b = e.target.closest('[data-act]');
@@ -217,6 +249,8 @@
       case 'enqueue': case 'awardClue': store[d.act](d.id); break;
       case 'rapidSay': store.rapidSay(d.a); break;
       case 'openBank': panel = 'bank'; renderPanel(); break;
+      case 'openFonts': panel = 'fonts'; fontMsg = ''; renderPanel(); break;
+      case 'removeFont': changeFont(() => F.remove(d.slot)); break;
       case 'closePanel': panel = null; renderPanel(); break;
       case 'useSample': store.setGame(window.TRIVIA_SAMPLE); panel = null; renderPanel(); break;
       case 'buildGame': {
@@ -230,9 +264,11 @@
   document.addEventListener('change', (e) => {
     const t = e.target;
     if (t.dataset.rename) store.renamePlayer(t.dataset.rename, t.value.trim() || 'Jugador');
+    if (t.dataset.font && t.files[0]) changeFont(() => F.setFile(t.dataset.font, t.files[0]));
     if (t.dataset.pick) { t.checked ? picked.add(t.dataset.pick) : picked.delete(t.dataset.pick); renderPanel(); }
   });
 
   renderConn();
   render();
+  F.restore().then(() => sync.send(F.message()));
 })();

@@ -3,3 +3,8 @@
 .swiftpm/xcode/
 xcuserdata/
 DerivedData/
+# Fuentes: se cargan desde el iPad, no se publican (licencias)
+*.otf
+*.ttf
+*.woff
+*.woff2

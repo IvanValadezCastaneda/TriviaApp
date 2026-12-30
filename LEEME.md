@@ -7,6 +7,15 @@ La app corre en Safari, así que no necesita Mac, Xcode ni Swift Playgrounds.
   - También sirve cualquier navegador conectado a la tele (Smart TV, laptop con HDMI o Chromecast).
 - El iPad y el iPhone deben tener internet, aunque solo es para que se encuentren. Los datos del juego van directo entre los dos aparatos.
 
+## Fuentes de la tele
+Las fuentes no vienen en la app: se cargan una vez desde el iPad y se quedan guardadas ahí.
+
+1. Guarda los .zip en la app Archivos del iPad y toca cada uno para descomprimirlo.
+2. En la trivia toca **Fuentes de la tele**.
+3. En **Títulos, categorías y números** escoge el archivo de Nomza, y en **Preguntas y nombres** el de Matuwa (el .ttf pesa menos).
+
+La tele las recibe sola al conectarse. Si usas la app desde la pantalla de inicio, cárgalas desde ahí, porque Safari guarda sus datos por separado.
+
 ## Tus preguntas
 En el iPad toca **Banco de preguntas / armar juego** y luego **Cargar Excel** (la plantilla está en `docs/Banco_de_preguntas.xlsx`). Escoge 5 categorías y toca **Armar juego**. El banco y el juego se guardan en el iPad.
 

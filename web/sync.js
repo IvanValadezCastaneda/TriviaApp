@@ -15,7 +15,7 @@
   }
 
   // Presentador: escucha conexiones y manda la vista del público a todos.
-  function host({ code, getView, onStatus }) {
+  function host({ code, getView, getFonts, onStatus }) {
     const conns = new Set();
     let peer = null;
     const status = (msg, ok) => onStatus && onStatus(msg, ok, conns.size);
@@ -25,7 +25,7 @@
       peer = new Peer(PREFIX + code);
       peer.on('open', () => status('Listo para conectar la tele', true));
       peer.on('connection', (c) => {
-        c.on('open', () => { conns.add(c); c.send(getView()); status('Tele conectada', true); });
+        c.on('open', () => { conns.add(c); c.send(getView()); c.send(getFonts()); status('Tele conectada', true); });
         c.on('close', () => { conns.delete(c); status(conns.size ? 'Tele conectada' : 'Tele desconectada', conns.size > 0); });
         c.on('error', () => conns.delete(c));
       });
@@ -36,20 +36,22 @@
       });
     }
     start();
-    if (bc) bc.onmessage = (e) => { if (e.data === 'hola') send(getView()); };
+    if (bc) bc.onmessage = (e) => { if (e.data === 'hola') { send(getView()); bc.postMessage(getFonts()); } };
 
-    function send(view) {
-      conns.forEach((c) => { try { c.open && c.send(view); } catch (_) {} });
-      if (bc) bc.postMessage(view);
+    // Manda la vista del público, o las fuentes cuando cambian.
+    function send(msg) {
+      conns.forEach((c) => { try { c.open && c.send(msg); } catch (_) {} });
+      if (bc) bc.postMessage(msg);
     }
     return { send, count: () => conns.size };
   }
 
   // Tele: se conecta al presentador con el código y dibuja lo que recibe.
-  function audience({ code, onView, onStatus }) {
+  function audience({ code, onView, onFonts, onStatus }) {
     let peer = null, conn = null, timer = null;
     const status = (m, ok) => onStatus && onStatus(m, ok);
-    if (bc) { bc.onmessage = (e) => { if (e.data && e.data.screen) onView(e.data); }; bc.postMessage('hola'); }
+    const receive = (d) => { if (d && d.type === 'fonts') onFonts(d); else if (d && d.screen) onView(d); };
+    if (bc) { bc.onmessage = (e) => receive(e.data); bc.postMessage('hola'); }
 
     function connect() {
       clearTimeout(timer);
@@ -64,7 +66,7 @@
       if (!peer.open) return;
       conn = peer.connect(PREFIX + code, { reliable: true });
       conn.on('open', () => status('Conectada', true));
-      conn.on('data', (v) => onView(v));
+      conn.on('data', receive);
       conn.on('close', () => { status('Se perdió la conexión, reintentando…', false); retry(); });
     }
     function retry() { clearTimeout(timer); timer = setTimeout(connect, 2500); }

@@ -13,6 +13,7 @@
 <div class="status" id="status"></div>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="audience.js"></script>
+<script src="fonts.js"></script>
 <script src="sync.js"></script>
 <script>
 // Vista del público: ábrela en el iPhone y haz AirPlay al Apple TV (o en el navegador de la tele).
@@ -37,6 +38,7 @@
     window.TriviaSync.audience({
       code,
       onView: (v) => A.render(screen, v),
+      onFonts: (m) => window.TriviaFonts.receive(m),
       onStatus: (m) => { document.getElementById('status').textContent = m + ' · código ' + code; },
     });
     setInterval(() => A.tickTimers(screen), 100);

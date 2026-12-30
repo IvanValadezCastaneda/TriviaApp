@@ -73,7 +73,7 @@ window.TRIVIA_SAMPLE = {
    "rapid": {
     "id": "ejr-0",
     "category": "Geografía",
-    "prompt": "Menciona 1 país de Sudamérica",
+    "prompt": "Menciona un país de Sudamérica",
     "answers": [
      "Argentina",
      "Bolivia",
@@ -161,7 +161,7 @@ window.TRIVIA_SAMPLE = {
    "rapid": {
     "id": "ejr-1",
     "category": "Videojuegos",
-    "prompt": "Menciona 1 habilidad de Kirby",
+    "prompt": "Menciona una habilidad de Kirby",
     "answers": [
      "Espada",
      "Fuego",
@@ -253,7 +253,7 @@ window.TRIVIA_SAMPLE = {
    "rapid": {
     "id": "ejr-2",
     "category": "Cine",
-    "prompt": "Menciona 1 película de Pixar",
+    "prompt": "Menciona una película de Pixar",
     "answers": [
      "Toy Story",
      "Bichos",
@@ -346,7 +346,7 @@ window.TRIVIA_SAMPLE = {
    "rapid": {
     "id": "ejr-3",
     "category": "Ciencia",
-    "prompt": "Menciona 1 planeta del sistema solar",
+    "prompt": "Menciona un planeta del sistema solar",
     "answers": [
      "Mercurio",
      "Venus",
@@ -430,7 +430,7 @@ window.TRIVIA_SAMPLE = {
    "rapid": {
     "id": "ejr-4",
     "category": "Música",
-    "prompt": "Menciona 1 instrumento de una orquesta sinfónica",
+    "prompt": "Menciona un instrumento de una orquesta sinfónica",
     "answers": [
      "Violín",
      "Viola",
