@@ -1,7 +1,35 @@
-/* Diseño propio: azul noche con morado, acentos ámbar y turquesa. */
+/* Diseño propio, estilo cartel de los 60 y 70. Cada paleta define los mismos colores; se escoge en el iPad (audience.js las lista).
+   Presentador: bg1, bg2, card, amber (acento), teal (segundo acento), coral (mal), green (bien).
+   Tele: ground e ink (fondo y texto), head (títulos), cat, c1-c3 y sus textos i1-i3 (columnas),
+   turn (turno, primer lugar), chip (respuestas, demás lugares), low (reloj por acabarse), r1-r4 (arcos, de afuera hacia adentro). */
+:root, [data-theme="marino"] {
+  --bg1: #002438; --bg2: #003049; --card: #0c425e; --amber: #fcbf49; --teal: #ffa24a;
+  --coral: #f2605c; --green: #7fcf8a; --text: #fff; --muted: rgba(255,255,255,.65);
+  --ground: #003049; --ink: #fff1d6; --head: #fcbf49; --cat: #001d2d; --cat-ink: #fff1d6;
+  --c1: #d62828; --i1: #fff6e3; --c2: #e86a00; --i2: #fff6e3; --c3: #fcbf49; --i3: #002438;
+  --turn: #fcbf49; --turn-ink: #002438; --chip: #f6e3bd; --chip-ink: #002438; --bad: #d62828; --bad-ink: #fff6e3;
+  --low: #ff6b57;
+  --r1: #f6e3bd; --r2: #fcbf49; --r3: #f77f00; --r4: #d62828;
+}
+[data-theme="verde-azulado"] {
+  --bg1: #0c302d; --bg2: #14453f; --card: #1d5a53; --amber: #f0cf7e; --teal: #7fd6c8;
+  --coral: #f2785a; --green: #8fd694;
+  --ground: #fdf0d5; --ink: #12403b; --head: #c9472a; --cat: #12403b; --cat-ink: #fdf0d5;
+  --c1: #1f8a7e; --i1: #fffaf0; --c2: #e9c46a; --i2: #4a2a12; --c3: #dc5a3a; --i3: #fffaf0;
+  --turn: #dc5a3a; --turn-ink: #fffaf0; --chip: #12403b; --chip-ink: #fdf0d5; --bad: #a83219; --bad-ink: #fffaf0;
+  --low: #a83219;
+  --r1: #12403b; --r2: #f2a65a; --r3: #a8d5c5; --r4: #a83219;
+}
+[data-theme="verde-hueso"] {
+  --bg1: #08300e; --bg2: #0d4715; --card: #24602f; --amber: #f39a55; --teal: #ebe1d1;
+  --coral: #f27a5e; --green: #a5d68b;
+  --ground: #0d4715; --ink: #ebe1d1; --head: #f08a45; --cat: #07290c; --cat-ink: #ebe1d1;
+  --c1: #d9621a; --i1: #fff8ea; --c2: #ebe1d1; --i2: #07290c; --c3: #4f7a5a; --i3: #fff8ea;
+  --turn: #e9762b; --turn-ink: #07290c; --chip: #ebe1d1; --chip-ink: #07290c; --bad: #a8330f; --bad-ink: #fff8ea;
+  --low: #ff6a4a;
+  --r1: #ebe1d1; --r2: #e9762b; --r3: #f2c078; --r4: #41644a;
+}
 :root {
-  --bg1: #0f1221; --bg2: #24193d; --card: #2b2949; --amber: #ffba4d; --teal: #52dbc7;
-  --coral: #fa6e6e; --green: #5cd178; --text: #fff; --muted: rgba(255,255,255,.6);
   /* Las fuentes Trivia* las carga fonts.js; si no hay, se usa la del sistema. A cada una le ayuda la otra con lo que no trae. */
   --font-system: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, sans-serif;
   --font-titles: "TriviaTitulos", "TriviaTexto", var(--font-system);
@@ -39,8 +67,9 @@ input[type=text] { font: inherit; color: inherit; background: transparent; borde
 
 .hboard { display: grid; gap: 10px; height: calc(100% - 30px); grid-auto-rows: 1fr; }
 .hboard .cat { display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 900; text-transform: uppercase; background: rgba(255,255,255,.08); border-radius: 14px; padding: 6px; font-size: 15px; }
-.hboard button { font-size: 30px; font-weight: 900; color: var(--amber); background: var(--card); border: 2px solid rgba(255,186,77,.45); position: relative; }
-.hboard button.rapid { color: var(--teal); border-color: rgba(82,219,199,.45); font-size: 16px; }
+.hboard button { font-size: 30px; font-weight: 900; border: 2px solid transparent; position: relative; }
+.hboard .t1 { background: var(--c1); color: var(--i1); } .hboard .t2 { background: var(--c2); color: var(--i2); } .hboard .t3 { background: var(--c3); color: var(--i3); }
+.hboard button.rapid { background: transparent; border-color: var(--muted); font-size: 16px; }
 .hboard button.used { background: rgba(255,255,255,.04); border-color: transparent; color: transparent; }
 .hboard .badge { position: absolute; top: 5px; right: 8px; font-size: 11px; }
 
@@ -61,7 +90,7 @@ input[type=text] { font: inherit; color: inherit; background: transparent; borde
 .timer { width: 64px; height: 64px; flex: none; }
 
 .panel { position: fixed; inset: 0; background: rgba(0,0,0,.7); display: flex; align-items: center; justify-content: center; z-index: 10; }
-.panel > div { background: #1c1a33; border-radius: 16px; padding: 20px; width: min(640px, 92vw); max-height: 88vh; overflow: auto; }
+.panel > div { background: var(--bg2); border-radius: 16px; padding: 20px; width: min(640px, 92vw); max-height: 88vh; overflow: auto; }
 .catpick { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 10px 0; }
 .catpick label { background: var(--card); border-radius: 10px; padding: 8px 10px; display: flex; gap: 8px; align-items: center; }
 
@@ -70,43 +99,69 @@ input[type=text] { font: inherit; color: inherit; background: transparent; borde
 .sample.texto { font-family: var(--font-text); }
 .filebtn { background: rgba(255,255,255,.12); border-radius: 12px; padding: 10px 14px; font-weight: 700; cursor: pointer; }
 .filebtn input { display: none; }
+.themes { display: flex; flex-direction: column; gap: 10px; margin: 14px 0; }
+.themes button { display: flex; align-items: center; gap: 14px; text-align: left; border: 3px solid transparent; }
+.themes button.on { border-color: var(--amber); }
+.themes span { display: flex; width: 150px; height: 34px; border-radius: 8px; overflow: hidden; flex: none; }
+.themes i { flex: 1; }
+.themes i:nth-child(1) { background: var(--ground); } .themes i:nth-child(2) { background: var(--c1); }
+.themes i:nth-child(3) { background: var(--c2); } .themes i:nth-child(4) { background: var(--c3); } .themes i:nth-child(5) { background: var(--r1); }
 
 /* ---------- Público (escala con el tamaño del contenedor) ---------- */
 .aud { font-family: var(--font-text); }
 .aud .title, .aud .cat, .aud .tile, .aud .head, .aud .reveal .ans, .hboard .cat, .hboard button { font-family: var(--font-titles); }
 .hboard .badge { font-family: var(--font-system); }
-.aud { container-type: size; width: 100%; height: 100%; background: linear-gradient(135deg, var(--bg1), var(--bg2)); overflow: hidden; position: relative; }
+.aud { container-type: size; width: 100%; height: 100%; background: var(--ground); color: var(--ink); overflow: hidden; position: relative; }
+.aud .deco { position: absolute; inset: 0; width: 100%; height: 100%; }
+.aud .deco .r1 { fill: var(--r1); } .aud .deco .r2 { fill: var(--r2); } .aud .deco .r3 { fill: var(--r3); } .aud .deco .r4 { fill: var(--r4); }
+.aud .deco .hole { fill: var(--ground); }
 .aud .pad { position: absolute; inset: 0; padding: 3.5cqh 3cqw; display: flex; flex-direction: column; gap: 2.5cqh; }
-.aud .title { text-align: center; font-size: 5.5cqh; font-weight: 900; color: var(--amber); }
+.aud .title { text-align: center; font-size: 5.5cqh; font-weight: 900; color: var(--head); }
+.aud .title.xl { font-size: 8cqh; }
 .aud .board { flex: 1; display: grid; gap: 1.3cqh; grid-auto-rows: 1fr; }
-.aud .cat { display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 900; text-transform: uppercase; font-size: 2.8cqh; background: rgba(255,255,255,.08); border-radius: 1.6cqh; padding: .5cqh; }
-.aud .tile { display: flex; align-items: center; justify-content: center; border-radius: 1.6cqh; background: var(--card); border: .2cqh solid rgba(255,186,77,.45); color: var(--amber); font-size: 5.5cqh; font-weight: 900; }
-.aud .tile.rapid { color: var(--teal); border-color: rgba(82,219,199,.45); font-size: 3cqh; }
-.aud .tile.used { background: rgba(255,255,255,.04); border-color: transparent; color: transparent; }
-.aud .head { display: flex; align-items: center; justify-content: space-between; font-size: 3.8cqh; font-weight: 900; color: var(--amber); }
-.aud .head.teal { color: var(--teal); }
-.aud .turn { font-size: 4.2cqh; font-weight: 800; color: var(--teal); text-align: center; }
-.aud .turn.bad { color: var(--coral); }
+.aud .cat { display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 900; text-transform: uppercase; font-size: 2.8cqh; background: var(--cat); color: var(--cat-ink); border-radius: 1.6cqh; padding: .5cqh; }
+.aud .tile { display: flex; align-items: center; justify-content: center; border-radius: 1.6cqh; font-size: 5.5cqh; font-weight: 900; }
+.aud .tile.t1 { background: var(--c1); color: var(--i1); }
+.aud .tile.t2 { background: var(--c2); color: var(--i2); }
+.aud .tile.t3 { background: var(--c3); color: var(--i3); }
+.aud .tile.rapid { border: .4cqh solid var(--ink); font-size: 3cqh; }
+.aud .tile.used { background: color-mix(in srgb, var(--ink) 8%, var(--ground)); border-color: transparent; color: transparent; }
+.aud .head { display: flex; align-items: center; justify-content: space-between; font-size: 3.8cqh; font-weight: 900; color: var(--head); }
+.aud .turn { align-self: center; font-size: 4.2cqh; font-weight: 800; background: var(--turn); color: var(--turn-ink); border-radius: 99px; padding: .8cqh 4cqh; }
+.aud .turn.bad { background: var(--bad); color: var(--bad-ink); }
 .aud .big { font-size: 7cqh; font-weight: 800; text-align: center; margin: auto 0; }
-.aud .clues { margin: auto 0; display: flex; flex-direction: column; gap: 2.4cqh; }
+.aud .big.top { margin: 0; }
+.aud .clues { margin: auto 0; display: flex; flex-direction: column; gap: 2.4cqh; text-align: center; }
 .aud .clues div { font-size: 5.6cqh; font-weight: 700; animation: up .4s ease-out; }
 .aud .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 2cqh; }
-.aud .opts div { background: var(--card); border-radius: 2cqh; padding: 2.4cqh; text-align: center; font-size: 4.4cqh; font-weight: 800; }
-.aud .opts div.right { background: var(--green); color: #04200c; }
+.aud .opts div { background: var(--chip); color: var(--chip-ink); border-radius: 2cqh; padding: 2.4cqh; text-align: center; font-size: 4.4cqh; font-weight: 800; }
+.aud .opts div.wrong { background: var(--cat); color: var(--cat-ink); }
+.aud .opts div.wrong span { opacity: .55; }
+.aud .opts div.right { background: var(--turn); color: var(--turn-ink); }
 .aud .reveal { text-align: center; animation: pop .45s ease-out; }
-.aud .reveal .who { font-size: 4cqh; font-weight: 800; color: var(--green); }
-.aud .reveal .ans { font-size: 7cqh; font-weight: 900; color: var(--amber); }
+.aud .reveal .who { font-size: 4cqh; font-weight: 800; }
+.aud .reveal .ans { font-size: 7cqh; font-weight: 900; color: var(--head); }
 .aud .said { display: flex; flex-wrap: wrap; gap: 1.4cqh; justify-content: center; }
-.aud .said span { background: var(--card); border-radius: 99px; padding: 1.2cqh 3cqh; font-size: 3.4cqh; font-weight: 700; }
+.aud .said span { background: var(--chip); color: var(--chip-ink); border-radius: 99px; padding: 1.2cqh 3cqh; font-size: 3.4cqh; font-weight: 700; }
 .aud .players { display: flex; gap: 1.6cqh; margin-top: auto; }
-.aud .players div { flex: 1; text-align: center; padding: 1.6cqh; border-radius: 1.6cqh; font-size: 3.2cqh; font-weight: 800; border: .35cqh solid transparent; }
-.aud .players div.cur { border-color: var(--amber); }
-.aud .players div.out { opacity: .35; text-decoration: line-through; }
+.aud .players div { flex: 1; text-align: center; padding: 1.6cqh; border-radius: 1.6cqh; font-size: 3.2cqh; font-weight: 800; background: color-mix(in srgb, var(--ink) 14%, var(--ground)); }
+.aud .players div.cur { background: var(--turn); color: var(--turn-ink); }
+.aud .players div.out { opacity: .45; text-decoration: line-through; }
 .aud .final { margin: auto; width: 60%; display: flex; flex-direction: column; gap: 1.6cqh; }
-.aud .final div { display: flex; justify-content: space-between; background: var(--card); border-radius: 2cqh; padding: 1.6cqh 3.5cqh; font-size: 4.4cqh; font-weight: 800; }
-.aud .final div:first-child { color: var(--amber); font-size: 6cqh; }
+.aud .final div { display: flex; justify-content: space-between; background: var(--chip); color: var(--chip-ink); border-radius: 2cqh; padding: 1.6cqh 3.5cqh; font-size: 4.4cqh; font-weight: 800; }
+.aud .final div:first-child { background: var(--turn); color: var(--turn-ink); font-size: 6cqh; }
 .aud .timer { width: 12cqh; height: 12cqh; }
-.aud .waiting { margin: auto; text-align: center; font-size: 4cqh; color: var(--muted); }
+.aud .waiting { margin: auto; text-align: center; font-size: 4cqh; }
+
+/* Reloj: en la tele usa los colores de la tele; en el iPad, los del presentador. */
+.timer .track { stroke: color-mix(in srgb, currentColor 18%, transparent); }
+.timer .arc { stroke: var(--teal); }
+.timer .num { fill: currentColor; }
+.timer.low .arc { stroke: var(--coral); }
+.aud .timer { color: var(--ink); }
+.aud .timer .arc { stroke: var(--turn); }
+.aud .timer.low .arc { stroke: var(--low); }
+
 @keyframes up { from { transform: translateY(2cqh); opacity: 0; } }
 @keyframes pop { from { transform: scale(.85); opacity: 0; } }
 

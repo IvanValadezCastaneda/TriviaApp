@@ -6,7 +6,7 @@
   const F = window.TriviaFonts;
   const esc = A.esc;
   const $ = (sel) => document.querySelector(sel);
-  const LS_STATE = 'trivia.state.v1', LS_BANK = 'trivia.bank.v1', LS_CODE = 'trivia.code.v1';
+  const LS_STATE = 'trivia.state.v1', LS_BANK = 'trivia.bank.v1', LS_CODE = 'trivia.code.v1', LS_THEME = 'trivia.theme.v1';
 
   // ---------- Estado (se guarda en el iPad para no perder el juego) ----------
   let saved = null;
@@ -16,13 +16,18 @@
   let code = localStorage.getItem(LS_CODE);
   if (!code) { code = window.TriviaSync.randomCode(); localStorage.setItem(LS_CODE, code); }
 
+  // Paleta escogida: la usa el iPad y viaja a la tele con la vista del público.
+  let theme = A.themeId(localStorage.getItem(LS_THEME));
+  document.documentElement.dataset.theme = theme;
+  const view = () => ({ ...store.audienceView(), theme });
+
   let saveTimer = null;
   const store = createStore({
     game: window.TRIVIA_SAMPLE,
     saved,
     onChange: () => {
       render();
-      sync.send(store.audienceView());
+      sync.send(view());
       clearTimeout(saveTimer);
       saveTimer = setTimeout(() => localStorage.setItem(LS_STATE, JSON.stringify(store.state)), 300);
     },
@@ -32,22 +37,22 @@
   let connText = 'Conectando…', connOk = false;
   const sync = window.TriviaSync.host({
     code,
-    getView: () => store.audienceView(),
+    getView: () => view(),
     getFonts: () => F.message(),
     onStatus: (msg, ok) => { connText = msg; connOk = ok; renderConn(); },
   });
-  setInterval(() => sync.send(store.audienceView()), 3000);   // mantiene el reloj sincronizado
+  setInterval(() => sync.send(view()), 3000);   // mantiene el reloj sincronizado
   setInterval(() => { store.tick(); A.tickTimers(); }, 100);
 
   function teleUrl() { return location.href.replace(/[^/]*([?#].*)?$/, '') + 'tele.html?c=' + code; }
 
   // ---------- Dibujo ----------
-  let panel = null; // 'bank' o 'fonts' cuando está abierto un panel
+  let panel = null; // 'bank', 'fonts' o 'themes' cuando está abierto un panel
 
   function render() {
     renderMain();
     renderSide();
-    A.render($('#preview'), store.audienceView());
+    A.render($('#preview'), view());
     setHostTimers();
     renderPanel();
   }
@@ -84,7 +89,7 @@
         <button data-act="addPlayer" ${s.players.length >= store.MAX_PLAYERS ? 'disabled' : ''}>Agregar jugador</button>
         <div class="row"><button data-act="confirmReset" class="grow">Reiniciar</button><button data-act="endGame" class="primary grow">Terminar juego</button></div>
         <button data-act="openBank">Banco de preguntas / armar juego</button>
-        <button data-act="openFonts">Fuentes de la tele</button>`
+        <div class="row"><button data-act="openThemes" class="grow">Colores</button><button data-act="openFonts" class="grow">Fuentes</button></div>`
       : s.screen.type === 'final' ? `<button data-act="showBoard" class="primary">Volver a tabla</button>` : '';
   }
 
@@ -101,7 +106,7 @@
             const qi = c.questions.findIndex((q) => q.level === lv);
             const q = c.questions[qi];
             const used = !q || s.usedQ.includes(q.id);
-            return `<button class="${used ? 'used' : ''}" ${used || t === 'final' ? 'disabled' : ''} data-act="openQuestion" data-cat="${ci}" data-q="${qi}">${lv}${q && q.kind === 'clues' && !used ? '<span class="badge">Especial</span>' : ''}</button>`;
+            return `<button class="${used ? 'used' : 't' + (ci % 3 + 1)}" ${used || t === 'final' ? 'disabled' : ''} data-act="openQuestion" data-cat="${ci}" data-q="${qi}">${lv}${q && q.kind === 'clues' && !used ? '<span class="badge">Especial</span>' : ''}</button>`;
           }).join('')).join('')}
           ${cats.map((c, ci) => {
             const used = s.usedRapid.includes(ci) || !c.rapid || !c.rapid.answers.length;
@@ -175,6 +180,7 @@
   function renderPanel() {
     const el = $('#panel');
     if (panel === 'fonts') { renderFonts(el); return; }
+    if (panel === 'themes') { renderThemes(el); return; }
     if (panel !== 'bank') { el.innerHTML = ''; return; }
     const cats = bank ? window.TriviaBank.summary(bank) : [];
     el.innerHTML = `<div class="panel"><div>
@@ -235,6 +241,17 @@
     renderPanel();
   }
 
+  // ---------- Panel de colores ----------
+  function renderThemes(el) {
+    el.innerHTML = `<div class="panel"><div>
+      <h2 style="margin-top:0">Colores</h2>
+      <p class="muted">Cambian en el iPad y en la tele al momento.</p>
+      <div class="themes">${A.THEMES.map((t) => `<button data-act="setTheme" data-theme-id="${t.id}" class="${t.id === theme ? 'on' : ''}">
+        <span data-theme="${t.id}"><i></i><i></i><i></i><i></i><i></i></span>${esc(t.name)}</button>`).join('')}</div>
+      <div class="row"><span class="grow"></span><button class="primary" data-act="closePanel">Listo</button></div>
+    </div></div>`;
+  }
+
   // ---------- Acciones ----------
   document.addEventListener('click', (e) => {
     const b = e.target.closest('[data-act]');
@@ -249,6 +266,11 @@
       case 'enqueue': case 'awardClue': store[d.act](d.id); break;
       case 'rapidSay': store.rapidSay(d.a); break;
       case 'openBank': panel = 'bank'; renderPanel(); break;
+      case 'openThemes': panel = 'themes'; renderPanel(); break;
+      case 'setTheme':
+        theme = A.themeId(d.themeId); localStorage.setItem(LS_THEME, theme);
+        document.documentElement.dataset.theme = theme;
+        sync.send(view()); render(); break;
       case 'openFonts': panel = 'fonts'; fontMsg = ''; renderPanel(); break;
       case 'removeFont': changeFont(() => F.remove(d.slot)); break;
       case 'closePanel': panel = null; renderPanel(); break;

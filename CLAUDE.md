@@ -7,7 +7,7 @@ Contexto para cualquier sesión de Claude que trabaje en este repositorio (por e
 - Se trabaja en iteraciones pequeñas: las reglas y los tipos de pregunta se van agregando con el tiempo. Cuando una regla no quede clara, pregunta antes de inventarla.
 - **El repositorio es público.** No escribas nombres, correos, datos personales ni detalles de los aparatos o del trabajo de nadie, y tampoco notas sobre quién pidió qué. Aplica a código, documentación, archivos de ejemplo, commits y pull requests. Documenta la regla o la decisión, no la conversación.
 - **Sin emojis ni emoticones** en la interfaz, el código, la documentación y los commits. Usa texto; si hace falta un ícono, que sea un SVG propio.
-- El diseño visual es **original**. No copies el look de ningún programa de TV (nada de tablero azul con números dorados de Jeopardy). Mantén la paleta que está en `web/style.css`.
+- El diseño visual es **original**. No copies el look de ningún programa de TV (nada de tablero azul con números dorados de Jeopardy). El estilo es de cartel de los 60 y 70, con arcos de colores (ver "Paletas").
 - Aparatos: un iPad (presentador) y la tele (iPhone con AirPlay al Apple TV). No hay servidor propio.
 
 ## Estado actual (importante)
@@ -29,7 +29,11 @@ Contexto para cualquier sesión de Claude que trabaje en este repositorio (por e
   - `sync.js`: la conexión.
   - `fonts.js`: las fuentes de la tele (ver abajo).
   - `sample.js`: el juego de ejemplo.
-- **Fuentes:** la combinación elegida es **Nomza** (títulos, categorías, números y respuesta revelada) con **Matuwa** (preguntas y nombres). Sus licencias no permiten publicar los archivos, así que **nunca los subas al repositorio** (`.gitignore` los excluye). Se escogen en el iPad con "Fuentes de la tele", se guardan en IndexedDB y viajan a la tele por PeerJS. `fonts.js` detecta los caracteres que faltan o que la demo sustituye por un aviso (en Matuwa, los números, ? y !), y esos se dibujan con la otra fuente.
+- **Fuentes:** la combinación elegida es **Nomza** (títulos, categorías, números y respuesta revelada) con **Matuwa** (preguntas y nombres). Sus licencias no permiten publicar los archivos, así que **nunca los subas al repositorio** (`.gitignore` los excluye). Se escogen en el iPad con "Fuentes", se guardan en IndexedDB y viajan a la tele por PeerJS. `fonts.js` detecta los caracteres que faltan o que la demo sustituye por un aviso (en Matuwa, los números, ? y !), y esos se dibujan con la otra fuente.
+- **Paletas:** la principal es `marino` (azul marino, rojo, naranja y mostaza); `verde-azulado` y `verde-hueso` son opciones. Se cambian en el iPad con "Colores" y la escogida viaja a la tele en `view.theme`. Los colores están en variables al inicio de `style.css`, y la lista y los arcos en `audience.js`. Reglas:
+  - Números y texto claros sobre los colores vivos u oscuros; oscuros solo sobre mostaza, crema y hueso.
+  - El tablero lleva un color por columna, igual en la tele y en el iPad. Las demás pantallas van limpias: fondo liso, tono neutro en las respuestas y un solo acento para el turno o el primer lugar.
+  - Los arcos llevan un tono crema o neutro para que contrasten, y no estorban al texto (se achican en preguntas largas o con opciones).
 - **Persistencia:** el estado del juego, el banco y el historial de preguntas usadas se guardan en `localStorage` del iPad.
 - **Pruebas:** `node tests/store.test.js`. Córrelas después de cambiar reglas. El workflow también las corre antes de publicar.
 - **Para probar la interfaz:** `python3 -m http.server` dentro de `web/` y abre `index.html`.
