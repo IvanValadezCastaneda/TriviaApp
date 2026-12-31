@@ -38,6 +38,9 @@
     </svg>`;
   }
 
+  // Mientras el presentador lee, la tele solo pide atención: la pregunta llega al tocar el botón de mostrar.
+  const LISTEN = '<div class="listen">Escuchen la pregunta…</div>';
+
   function render(el, v) {
     if (!v) { el.innerHTML = `<div class="aud">${arcs('final')}<div class="pad"><div class="waiting">Esperando al presentador…</div></div></div>`; return; }
     let body = '';
@@ -57,7 +60,7 @@
       let status = '';
       if (q.turn) status = `<div class="turn">Turno de ${esc(q.turn)}</div>`;
       else if (v.timer.up && !q.answeredBy) status = `<div class="turn bad">¡Se acabó el tiempo!</div>`;
-      const main = q.kind === 'clues'
+      const main = q.hidden ? LISTEN : q.kind === 'clues'
         ? `<div class="clues">${q.clues.map((c) => `<div>“${esc(c)}…”</div>`).join('')}</div>`
         : `<div class="big">${esc(q.prompt)}</div>`;
       const opts = q.options.length
@@ -71,7 +74,7 @@
         ? `<div class="turn">¡${esc(r.winner)} gana la ronda! +${r.winnerPoints}</div>`
         : (r.turn ? `<div class="turn">Turno de ${esc(r.turn)}</div>` : '');
       body = `<div class="head"><span>RONDA RÁPIDA · ${esc(r.cat.toUpperCase())}</span>${timerSvg()}</div>
-        <div class="big top">${esc(r.prompt)}</div>${status}
+        ${r.hidden ? LISTEN : `<div class="big top">${esc(r.prompt)}</div>`}${status}
         <div class="said">${r.said.map((x) => `<span>${esc(x)}</span>`).join('')}</div>
         <div class="players">${r.players.map((p) => `<div class="${p.out ? 'out' : ''} ${p.current ? 'cur' : ''}">${esc(p.name)}${p.out ? ` +${p.points}` : ''}</div>`).join('')}</div>`;
     } else if (v.screen === 'final') {

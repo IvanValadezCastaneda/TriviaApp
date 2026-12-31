@@ -103,6 +103,10 @@
       : s.screen.type === 'final' ? `<button data-act="showBoard" class="primary">Volver a tabla</button>` : '';
   }
 
+  // Botón para mostrar en la tele la pregunta que el presentador está leyendo.
+  const showBtn = (label) => `<button class="primary show" data-act="showQuestion">${label}</button>`;
+  const restartBtn = (hidden) => `<button data-act="restartTimer" ${hidden ? 'disabled' : ''}>Reiniciar tiempo</button>`;
+
   function renderMain() {
     const s = store.state;
     const t = s.screen.type;
@@ -129,16 +133,19 @@
       const kindName = { open: 'Pregunta abierta', mc: 'Opción múltiple', clues: 'Especial: pistas' }[q.kind];
       let body = '';
       if (q.kind === 'clues') {
-        body = `${q.clues.map((c, i) => `<div class="clue ${i < st.cluesShown ? 'on' : ''}">${i + 1}. ${esc(c)}</div>`).join('')}
-          <button class="teal" data-act="nextClue" ${st.cluesShown >= q.clues.length ? 'disabled' : ''}>Siguiente pista</button>`;
+        body = `${q.clues.map((c, i) => `<div class="clue ${!st.hidden && i < st.cluesShown ? 'on' : ''}">${i + 1}. ${esc(c)}</div>`).join('')}
+          ${st.hidden ? showBtn('Mostrar la primera pista en la tele')
+            : `<button class="teal" data-act="nextClue" ${st.cluesShown >= q.clues.length ? 'disabled' : ''}>Siguiente pista</button>`}`;
       } else {
         body = `<div class="prompt">${esc(q.prompt)}</div>` + (q.kind === 'mc'
-          ? q.options.map((o, i) => `<div class="opt ${o === q.answer ? 'right' : ''}">${'ABCD'[i]}) ${esc(o)}</div>`).join('') : '');
+          ? q.options.map((o, i) => `<div class="opt ${o === q.answer ? 'right' : ''}">${'ABCD'[i]}) ${esc(o)}</div>`).join('') : '') + (st.hidden ? showBtn('Mostrar la pregunta en la tele') : '');
       }
       const answerBox = `<div class="answerbox"><div class="small muted">RESPUESTA (solo tú)</div><div class="a">${esc(q.answer)}</div>
         ${q.notes ? `<div class="muted">${esc(q.notes)}</div>` : ''}</div>`;
       let turns = '';
-      if (q.kind === 'clues') {
+      if (st.hidden) {
+        turns = '<div class="muted">La tele todavía no muestra la pregunta. El reloj arranca y se puede contestar cuando la muestres.</div>';
+      } else if (q.kind === 'clues') {
         turns = st.answeredBy
           ? `<h3 style="color:var(--green)">${esc(store.player(st.answeredBy).name)} atinó (+${q.level})</h3>`
           : `<div class="muted">¿Quién atinó?</div><div class="row">${s.players.map((p) => `<button class="ok" data-act="awardClue" data-id="${p.id}">${esc(p.name)}</button>`).join('')}</div>`;
@@ -159,26 +166,27 @@
           </div>`;
       }
       m.innerHTML = `<div class="qhead"><div class="grow"><b>${esc(cat.name)} · nivel ${q.level} · ${q.level} pts</b><div class="muted small">${kindName}</div></div>
-          ${A.timerSvg()}<button data-act="restartTimer">Reiniciar tiempo</button></div>
+          ${A.timerSvg()}${restartBtn(st.hidden)}</div>
         ${body}${answerBox}${turns}
-        <div class="row" style="margin-top:18px"><button data-act="toggleAnswer">${st.answerShown ? 'Ocultar respuesta' : 'Mostrar respuesta'}</button>
+        <div class="row" style="margin-top:18px"><button data-act="toggleAnswer" ${st.hidden ? 'disabled' : ''}>${st.answerShown ? 'Ocultar respuesta' : 'Mostrar respuesta'}</button>
           <span class="grow"></span><button class="primary" data-act="backToBoard">Volver a tabla</button></div>`;
     } else if (t === 'rapid') {
       const cat = s.game.categories[s.screen.cat];
       const r = s.rapid;
       const cur = store.rapidCurrentId();
       m.innerHTML = `<div class="qhead"><div class="grow"><b style="color:var(--teal)">Ronda rápida · ${esc(cat.name)}</b><div class="prompt" style="margin:4px 0">${esc(cat.rapid.prompt)}</div></div>
-          ${A.timerSvg()}<button data-act="restartTimer">Reiniciar tiempo</button></div>
+          ${A.timerSvg()}${restartBtn(r.hidden)}</div>
+        ${r.hidden ? showBtn('Mostrar la pregunta en la tele') : ''}
         <div class="row">
           ${r.winner ? `<b style="color:var(--amber);font-size:22px">Ganó ${esc(store.player(r.winner).name)} (+${r.count})</b>`
-            : cur ? `<b style="color:var(--amber);font-size:22px">Turno: ${esc(store.player(cur).name)}</b><button class="bad" data-act="rapidFail">Falló / pasó / repitió</button>` : ''}
+            : cur ? `<b style="color:var(--amber);font-size:22px">Turno: ${esc(store.player(cur).name)}</b><button class="bad" data-act="rapidFail" ${r.hidden ? 'disabled' : ''}>Falló / pasó / repitió</button>` : ''}
           <span class="grow"></span>
           <span class="muted small">Eliminados: ${r.elim.map((e) => esc((store.player(e.id) || {}).name) + ' +' + e.points).join(', ') || '—'}</span>
         </div>
         <div class="muted small" style="margin-top:12px">Toca la respuesta que dijo (solo tú ves la lista completa)</div>
         <div class="answers">${cat.rapid.answers.map((a) => {
           const said = r.said.includes(a);
-          return `<button class="${said ? 'said' : ''}" data-act="rapidSay" data-a="${esc(a)}" ${said || r.winner ? 'disabled' : ''}>${esc(a)}</button>`;
+          return `<button class="${said ? 'said' : ''}" data-act="rapidSay" data-a="${esc(a)}" ${said || r.winner || r.hidden ? 'disabled' : ''}>${esc(a)}</button>`;
         }).join('')}</div>
         <div class="row" style="margin-top:18px"><span class="grow"></span><button class="primary" data-act="backToBoard">Volver a tabla</button></div>`;
     }

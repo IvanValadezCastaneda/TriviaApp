@@ -43,6 +43,7 @@ Contexto para cualquier sesión de Claude que trabaje en este repositorio (por e
 **Tablero**
 - Son 5 categorías (columnas) por 5 niveles (filas). El nivel es la dificultad, y cada pregunta vale tantos puntos como su nivel (1 a 5).
 - Todas las preguntas empiezan ocultas. Se abre una cuando un jugador dice la categoría y el nivel. En la tele la pregunta aparece a pantalla completa.
+- **Toda pregunta se abre oculta** (normal, pistas y Ronda rápida): el presentador la lee en el iPad mientras la tele dice "Escuchen la pregunta…". Al tocar "Mostrar la pregunta en la tele" (`showQuestion`) aparece, arranca el reloj y ya se puede contestar. Antes de eso no se acepta a nadie en la fila, y `audienceView()` no manda ni la pregunta, ni las opciones, ni las pistas.
 - Debajo del tablero hay una fila de **Ronda rápida**, una por categoría, así que son 5 por juego.
 - Juegan de 1 a 6 jugadores (la Ronda rápida necesita al menos 2). Botones: Reiniciar, Terminar juego (muestra los resultados en la tele) y Volver a tabla.
 

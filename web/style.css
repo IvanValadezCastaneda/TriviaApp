@@ -73,6 +73,7 @@ input[type=text] { font: inherit; color: inherit; background: transparent; borde
 .hboard button.used { background: rgba(255,255,255,.04); border-color: transparent; color: transparent; }
 .hboard .badge { position: absolute; top: 5px; right: 8px; font-size: 11px; }
 
+.show { display: block; width: 100%; margin: 14px 0; padding: 18px; font-size: 22px; }
 .qhead { display: flex; align-items: center; gap: 14px; }
 .qhead .grow b { color: var(--amber); }
 .prompt { font-size: 28px; font-weight: 800; margin: 16px 0; }
@@ -131,6 +132,7 @@ input[type=text] { font: inherit; color: inherit; background: transparent; borde
 .aud .turn.bad { background: var(--bad); color: var(--bad-ink); }
 .aud .big { font-size: 7cqh; font-weight: 800; text-align: center; margin: auto 0; }
 .aud .big.top { margin: 0; }
+.aud .listen { font-size: 6cqh; font-weight: 800; text-align: center; margin: auto 0; }
 .aud .clues { margin: auto 0; display: flex; flex-direction: column; gap: 2.4cqh; text-align: center; }
 .aud .clues div { font-size: 5.6cqh; font-weight: 700; animation: up .4s ease-out; }
 .aud .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 2cqh; }
