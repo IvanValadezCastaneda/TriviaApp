@@ -8,3 +8,6 @@ DerivedData/
 *.ttf
 *.woff
 *.woff2
+# Estas dos sí van: son libres (SIL OFL)
+!web/fonts/Chango-Regular.ttf
+!web/fonts/SpicyRice-Regular.ttf

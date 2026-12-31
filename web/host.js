@@ -64,7 +64,7 @@
     renderSide();
     A.render($('#preview'), view());
     setHostTimers();
-    renderPanel();
+    if (panel !== 'fonts') renderPanel();   // no redibujar mientras se escoge un archivo
   }
 
   function setHostTimers() {
@@ -231,14 +231,14 @@
       const lacks = f ? [...f.missing, ...f.skip] : [];
       return `<h3>${F.SLOTS[slot].label}</h3>
         <div class="sample ${slot}">Noche de Trivia ¿Qué país? ¡Sí! 1234567890</div>
-        <p class="small muted">${f ? `Fuente: ${esc(f.name)}.` : 'Usa la fuente del sistema.'}
+        <p class="small muted">${f ? `Fuente: ${esc(f.name)}.` : `Usa ${F.SLOTS[slot].base}, una parecida que ya viene en la app.`}
           ${lacks.length ? `No trae: ${esc(lacks.join(' '))}. Eso se dibuja con otra fuente.` : ''}</p>
         <div class="row"><label class="filebtn">Escoger archivo <input type="file" data-font="${slot}"></label>
           ${f ? `<button data-act="removeFont" data-slot="${slot}">Quitar</button>` : ''}</div>`;
     };
     el.innerHTML = `<div class="panel"><div>
       <h2 style="margin-top:0">Fuentes de la tele</h2>
-      <p class="muted">Escoge archivos .otf o .ttf. Se guardan en este iPad y llegan solas a la tele cuando se conecta.</p>
+      <p class="muted">Escoge el .zip que bajaste, o el .otf o .ttf. Se guardan en este aparato y llegan solas a la tele cuando se conecta.</p>
       ${fontMsg ? `<p style="color:var(--coral)">${esc(fontMsg)}</p>` : ''}
       ${Object.keys(F.SLOTS).map(row).join('')}
       <div class="row"><span class="grow"></span><button class="primary" data-act="closePanel">Listo</button></div>

@@ -30,12 +30,14 @@
   --r1: #ebe1d1; --r2: #e9762b; --r3: #f2c078; --r4: #41644a;
 }
 :root {
-  /* Las fuentes Trivia* las carga fonts.js; si no hay, se usa la del sistema. A cada una le ayuda la otra con lo que no trae. */
+  /* Las fuentes Trivia* las carga fonts.js. Lo que no traen, o si no se han cargado, lo dibujan las libres de web/fonts. */
   --font-system: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, sans-serif;
-  --font-titles: "TriviaTitulos", "TriviaTexto", var(--font-system);
-  --font-text: "TriviaTexto", "TriviaTitulos", var(--font-system);
+  --font-titles: "TriviaTitulos", "BaseTitulos", var(--font-system);
+  --font-text: "TriviaTexto", "TriviaTitulos", "BaseTexto", var(--font-system);
   font-family: var(--font-system);
 }
+@font-face { font-family: BaseTitulos; src: url(fonts/Chango-Regular.ttf); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: BaseTexto; src: url(fonts/SpicyRice-Regular.ttf); font-weight: 100 900; font-display: swap; }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; color: var(--text); background: linear-gradient(135deg, var(--bg1), var(--bg2)); overscroll-behavior: none; }
 body { -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
