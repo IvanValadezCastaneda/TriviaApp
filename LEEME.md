@@ -7,6 +7,9 @@ La app corre en Safari, así que no necesita Mac, Xcode ni Swift Playgrounds.
   - También sirve cualquier navegador conectado a la tele (Smart TV, laptop con HDMI o Chromecast).
 - El iPad y el iPhone deben tener internet, aunque solo es para que se encuentren. Los datos del juego van directo entre los dos aparatos.
 
+## Leer la pregunta antes de mostrarla
+Al abrir una pregunta solo la ves tú en el iPad; la tele dice "Escuchen la pregunta…". Léela con calma y toca **Mostrar la pregunta en la tele**: en ese momento aparece, arranca el reloj y ya pueden contestar. Funciona igual en las pistas y en la Ronda rápida.
+
 ## Colores
 Hay tres paletas y se van turnando: cada juego nuevo, o al tocar **Reiniciar**, sale con la siguiente. Si quieres otra, toca **Colores** en el iPad y cambia al momento, también en la tele.
 

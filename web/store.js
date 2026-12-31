@@ -88,14 +88,22 @@
       const q = s.game.categories[cat].questions[qi];
       if (!q || s.usedQ.includes(q.id)) return;
       s.screen = { type: 'question', cat, q: qi };
-      s.q = { queue: [], turn: 0, answerShown: false, answeredBy: null, cluesShown: 1 };
-      restartTimer();
+      s.q = { hidden: true, queue: [], turn: 0, answerShown: false, answeredBy: null, cluesShown: 1 };
+      clearTimer();
       changed();
+    }
+    // Toda pregunta (normal, pistas o ronda rápida) se abre oculta para que el presentador la lea primero.
+    // Al mostrarla en la tele arranca el reloj y ya se puede contestar.
+    const isHidden = () => { const o = s.q || s.rapid; return !!(o && o.hidden); };
+    function showQuestion() {
+      if (!isHidden()) return;
+      (s.q || s.rapid).hidden = false;
+      restartTimer(); changed();
     }
     // El presentador toca a los jugadores en el orden en que presionaron (máx. 5).
     function enqueue(id) {
       const q = s.q;
-      if (!q || q.answeredBy || q.queue.includes(id) || q.queue.length >= MAX_QUEUE) return;
+      if (!q || q.hidden || q.answeredBy || q.queue.includes(id) || q.queue.length >= MAX_QUEUE) return;
       q.queue.push(id);
       if (q.queue.length - 1 === q.turn) restartTimer();
       changed();
@@ -117,17 +125,17 @@
     // Pistas: sin fila, cualquiera grita; el presentador marca quién atinó.
     function awardClue(id) {
       const cur = currentQuestion();
-      if (!cur || s.q.answeredBy) return;
+      if (!cur || s.q.hidden || s.q.answeredBy) return;
       addPoints(id, cur.q.level);
       s.q.answeredBy = id; s.q.answerShown = true;
       stopTimer(); changed();
     }
     function nextClue() {
-      const cur = currentQuestion(); if (!cur) return;
+      const cur = currentQuestion(); if (!cur || s.q.hidden) return;
       s.q.cluesShown = Math.min(s.q.cluesShown + 1, cur.q.clues.length);
       changed();
     }
-    function toggleAnswer() { if (s.q) { s.q.answerShown = !s.q.answerShown; changed(); } }
+    function toggleAnswer() { if (s.q && !s.q.hidden) { s.q.answerShown = !s.q.answerShown; changed(); } }
 
     function backToBoard() {
       if (s.screen.type === 'question') {
@@ -151,19 +159,19 @@
       const ids = s.players.map((p) => p.id);
       const start = cat % ids.length;
       s.screen = { type: 'rapid', cat };
-      s.rapid = { alive: ids.slice(start).concat(ids.slice(0, start)), turn: 0, said: [], elim: [], winner: null, count: ids.length };
-      restartTimer(); changed();
+      s.rapid = { hidden: true, alive: ids.slice(start).concat(ids.slice(0, start)), turn: 0, said: [], elim: [], winner: null, count: ids.length };
+      clearTimer(); changed();
     }
     function rapidSay(answer) {
       const r = s.rapid;
-      if (!rapidCurrentId() || r.said.includes(answer)) return;
+      if (!rapidCurrentId() || r.hidden || r.said.includes(answer)) return;
       r.said.push(answer);
       r.turn = (r.turn + 1) % r.alive.length;
       restartTimer(); changed();
     }
     function rapidFail() {
       const r = s.rapid; const id = rapidCurrentId();
-      if (!id) return;
+      if (!id || r.hidden) return;
       const points = r.elim.length;
       addPoints(id, points);
       r.elim.push({ id, points });
@@ -213,10 +221,10 @@
         const { cat, q } = currentQuestion();
         const st = s.q;
         view.question = {
-          cat: cat.name, level: q.level, kind: q.kind,
-          prompt: q.kind === 'clues' ? null : q.prompt,
-          options: q.kind === 'mc' ? q.options : [],
-          clues: q.kind === 'clues' ? q.clues.slice(0, st.cluesShown) : [],
+          cat: cat.name, level: q.level, kind: q.kind, hidden: !!st.hidden,
+          prompt: q.kind === 'clues' || st.hidden ? '' : q.prompt,
+          options: q.kind === 'mc' && !st.hidden ? q.options : [],
+          clues: q.kind === 'clues' && !st.hidden ? q.clues.slice(0, st.cluesShown) : [],
           answer: st.answerShown ? q.answer : null,
           answeredBy: st.answeredBy ? (player(st.answeredBy) || {}).name : null,
           turn: currentPlayerId() ? player(currentPlayerId()).name : null,
@@ -225,7 +233,7 @@
         const cat = s.game.categories[s.screen.cat];
         const r = s.rapid;
         view.rapid = {
-          cat: cat.name, prompt: cat.rapid.prompt, said: r.said.slice(),
+          cat: cat.name, hidden: !!r.hidden, prompt: r.hidden ? '' : cat.rapid.prompt, said: r.said.slice(),
           turn: rapidCurrentId() ? player(rapidCurrentId()).name : null,
           winner: r.winner ? (player(r.winner) || {}).name : null, winnerPoints: r.count,
           players: s.players.map((p) => {
@@ -243,9 +251,9 @@
       get state() { return s; },
       TURN_SECONDS, MAX_QUEUE, MAX_PLAYERS,
       player, currentQuestion, currentPlayerId, rapidCurrentId, remaining, timeIsUp,
-      tick, restartTimer: () => { restartTimer(); changed(); },
+      tick, restartTimer: () => { if (isHidden()) return; restartTimer(); changed(); },
       addPlayer, removePlayer, renamePlayer, adjustScore,
-      openQuestion, enqueue, clearQueue, markCorrect, markWrong, awardClue, nextClue, toggleAnswer, backToBoard,
+      openQuestion, showQuestion, enqueue, clearQueue, markCorrect, markWrong, awardClue, nextClue, toggleAnswer, backToBoard,
       openRapid, rapidSay, rapidFail,
       resetGame, endGame, showBoard, setGame, audienceView,
     };
