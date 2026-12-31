@@ -1,12 +1,12 @@
 // Fuentes de la tele. Se cargan desde un archivo del iPad, se guardan ahí (IndexedDB) y viajan
 // a la tele por la misma conexión del juego. No van en el repositorio porque es público y
-// muchas licencias no permiten publicar el archivo.
+// muchas licencias no permiten publicar el archivo. Mientras no se carguen, se usan dos libres parecidas (web/fonts).
 (function () {
   'use strict';
   // Los nombres de familia coinciden con los de style.css.
   const SLOTS = {
-    titulos: { family: 'TriviaTitulos', label: 'Títulos, categorías y números' },
-    texto: { family: 'TriviaTexto', label: 'Preguntas y nombres' },
+    titulos: { family: 'TriviaTitulos', base: 'Chango', label: 'Títulos, categorías y números' },
+    texto: { family: 'TriviaTexto', base: 'Spicy Rice', label: 'Preguntas y nombres' },
   };
   // Lo que se revisa en cada fuente. No lleva mayúsculas: en muchas fuentes son iguales a las minúsculas.
   const CHARS = 'abcdefghijklmnopqrstuvwxyzáéíóúñü0123456789¿?¡!()&%$+=/#*@';
@@ -20,9 +20,16 @@
     ctx.font = '40px ' + font;
     ctx.fillText(ch, 12, 55);
     const px = ctx.getImageData(0, 0, 80, 80).data;
-    let s = '', ink = false;
-    for (let i = 3; i < px.length; i += 4) { const on = px[i] > 100; ink = ink || on; s += on ? 1 : 0; }
-    return ink ? s : '';
+    const dots = new Uint8Array(px.length / 4);
+    let ink = 0;
+    for (let i = 0; i < dots.length; i++) { dots[i] = px[i * 4 + 3]; if (dots[i] > 128) ink++; }
+    return { dots, ink };
+  }
+  // Compara con margen: Safari puede alterar un poco los pixeles que se leen de un canvas.
+  function same(a, b) {
+    let diff = 0;
+    for (let i = 0; i < a.dots.length; i++) if (Math.abs(a.dots[i] - b.dots[i]) > 60) diff++;
+    return diff <= Math.max(2, Math.min(a.ink, b.ink) * 0.01);
   }
 
   // missing: caracteres que la fuente no trae.
@@ -32,14 +39,15 @@
     const canvas = document.createElement('canvas');
     canvas.width = canvas.height = 80;
     const ctx = canvas.getContext('2d', { willReadFrequently: true });
-    const missing = [], skip = [], seen = new Map();
+    const missing = [], skip = [], groups = [];
     for (const ch of CHARS) {
       const a = draw(ctx, ch, family(name) + ', monospace');
-      if (a !== draw(ctx, ch, family(name) + ', serif')) { missing.push(ch); continue; }
-      if (!a) { skip.push(ch); continue; }
-      seen.set(a, (seen.get(a) || []).concat(ch));
+      if (!same(a, draw(ctx, ch, family(name) + ', serif'))) { missing.push(ch); continue; }
+      if (a.ink < 5) { skip.push(ch); continue; }
+      const g = groups.find((x) => same(x.shape, a));
+      if (g) g.chars.push(ch); else groups.push({ shape: a, chars: [ch] });
     }
-    seen.forEach((same) => { if (same.length >= 3) skip.push(...same); });
+    groups.forEach((g) => { if (g.chars.length >= 3) skip.push(...g.chars); });
     return { missing, skip };
   }
 
@@ -69,15 +77,39 @@
     delete loaded[slot];
   }
 
+  // Saca la fuente de un .zip, como los que se bajan de las páginas de fuentes. Prefiere .ttf, que suele pesar menos.
+  async function unzip(data) {
+    const v = new DataView(data);
+    let end = data.byteLength - 22;
+    while (end >= 0 && v.getUint32(end, true) !== 0x06054b50) end--;
+    const files = [];
+    for (let n = end < 0 ? 0 : v.getUint16(end + 10, true), p = end < 0 ? 0 : v.getUint32(end + 16, true); n > 0; n--) {
+      const len = v.getUint16(p + 28, true);
+      const name = new TextDecoder().decode(new Uint8Array(data, p + 46, len));
+      if (/\.(ttf|otf)$/i.test(name) && !/(^|\/)(\.|__MACOSX)/.test(name)) {
+        files.push({ name: name.split('/').pop(), method: v.getUint16(p + 10, true), size: v.getUint32(p + 20, true), at: v.getUint32(p + 42, true) });
+      }
+      p += 46 + len + v.getUint16(p + 30, true) + v.getUint16(p + 32, true);
+    }
+    const f = files.find((x) => /\.ttf$/i.test(x.name)) || files[0];
+    if (!f) throw new Error('el .zip no trae ninguna fuente .otf o .ttf.');
+    const from = f.at + 30 + v.getUint16(f.at + 26, true) + v.getUint16(f.at + 28, true);
+    const raw = data.slice(from, from + f.size);
+    if (f.method === 0) return { name: f.name, data: raw };
+    if (!('DecompressionStream' in window)) throw new Error('este navegador no puede abrir el .zip. Descomprímelo y escoge el .otf o .ttf.');
+    const stream = new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+    return { name: f.name, data: await new Response(stream).arrayBuffer() };
+  }
+
   async function read(file) {
-    const data = await file.arrayBuffer();
+    let data = await file.arrayBuffer(), fileName = file.name;
     const sig = new Uint8Array(data.slice(0, 2));
-    if (sig[0] === 0x50 && sig[1] === 0x4b) throw new Error('es un .zip. Ábrelo primero en Archivos y escoge el .otf o .ttf que trae adentro.');
+    if (sig[0] === 0x50 && sig[1] === 0x4b) ({ name: fileName, data } = await unzip(data));
     const name = 'TriviaPrueba' + Date.now();
     const face = new FontFace(name, data);
     try { await face.load(); } catch (_) { throw new Error('no parece un archivo de fuente (.otf, .ttf, .woff o .woff2).'); }
     document.fonts.add(face);
-    try { return { name: file.name.replace(/\.[^.]+$/, ''), data, id: Date.now(), ...inspect(name) }; }
+    try { return { name: fileName.replace(/\.[^.]+$/, ''), data, id: Date.now(), ...inspect(name) }; }
     finally { document.fonts.delete(face); }
   }
 
@@ -106,6 +138,11 @@
     const f = await read(file);
     await apply(slot, f);
     await db('readwrite', (s) => s.put(f, slot));
+    keep();
+  }
+  // Pide al navegador que no borre lo guardado (fuentes, banco y juego) para liberar espacio.
+  function keep() {
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
   }
   async function remove(slot) {
     unapply(slot);

@@ -11,13 +11,13 @@ La app corre en Safari, así que no necesita Mac, Xcode ni Swift Playgrounds.
 Hay tres paletas y se van turnando: cada juego nuevo, o al tocar **Reiniciar**, sale con la siguiente. Si quieres otra, toca **Colores** en el iPad y cambia al momento, también en la tele.
 
 ## Fuentes de la tele
-Las fuentes no vienen en la app: se cargan una vez desde el iPad y se quedan guardadas ahí.
+La app ya trae dos fuentes de estilo retro (Chango y Spicy Rice). Para usar Nomza y Matuwa hay que cargarlas una vez desde el iPad, y se quedan guardadas ahí.
 
-1. Guarda los .zip en la app Archivos del iPad y toca cada uno para descomprimirlo.
+1. Guarda los .zip en la app Archivos del iPad. No hace falta descomprimirlos.
 2. En la trivia toca **Fuentes**.
-3. En **Títulos, categorías y números** escoge el archivo de Nomza, y en **Preguntas y nombres** el de Matuwa (el .ttf pesa menos).
+3. En **Títulos, categorías y números** escoge el .zip de Nomza, y en **Preguntas y nombres** el de Matuwa.
 
-La tele las recibe sola al conectarse. Si usas la app desde la pantalla de inicio, cárgalas desde ahí, porque Safari guarda sus datos por separado.
+La tele las recibe sola al conectarse. No hay que volver a escogerlas en cada juego. Cárgalas desde la app de la pantalla de inicio: Safari guarda sus datos por separado y puede borrarlos si pasan días sin abrir la página.
 
 ## Tus preguntas
 En el iPad toca **Banco de preguntas / armar juego** y luego **Cargar Excel** (la plantilla está en `docs/Banco_de_preguntas.xlsx`). Escoge 5 categorías y toca **Armar juego**. El banco y el juego se guardan en el iPad.
